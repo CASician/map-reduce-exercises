@@ -19,10 +19,6 @@ class MapperBigData extends Mapper<LongWritable, // Input key type
 		Text, // Output key type
 		IntWritable> {// Output value type
 
-	protected void setup(){
-		// get the counters here and then increment it in the map function. 
-	}
-
 	protected void map(LongWritable key, // Input key type
 			Text value, // Input value type
 			Context context) throws IOException, InterruptedException {
@@ -31,7 +27,6 @@ class MapperBigData extends Mapper<LongWritable, // Input key type
 		// (=a space, a tab, a line break, or a form feed)
 		// The split method returns an array of strings
 		String[] words = value.toString().split("\\s+");
-		Integer[] daily_income = (Integer[]) value.toString().split("\\t");
 
 		// Iterate over the set of words
 		for (String word : words) {
@@ -49,7 +44,4 @@ class MapperBigData extends Mapper<LongWritable, // Input key type
 		}
 	}
 
-	protected void cleanup(){
-		// print the counters? Should I do it here. No. Do it in the driver. 
-	}
 }
