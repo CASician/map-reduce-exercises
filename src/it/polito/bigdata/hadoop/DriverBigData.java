@@ -46,7 +46,7 @@ public class DriverBigData extends Configured implements Tool {
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Basic MapReduce Project - Lab2 Excercise");
+		job.setJobName("Exercise1 - done by me");
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
 		// files in the specified folder) for this job
@@ -96,7 +96,11 @@ public class DriverBigData extends Configured implements Tool {
 
 	public static void main(String args[]) throws Exception {
 		// Exploit the ToolRunner class to "configure" and run the Hadoop application
-		int res = ToolRunner.run(new Configuration(), new DriverBigData(), args);
+		int res = ToolRunner.run(
+			new Configuration(), 
+			new DriverBigData(), 
+			args
+		);
 
 		System.exit(res);
 	}
