@@ -12,7 +12,7 @@ import org.apache.hadoop.mapreduce.Reducer;
 class ReducerBigData extends Reducer<Text, // Input key type
 		FloatWritable, // Input value type
 		Text, // Output key type
-		FloatWritable> { // Output value type
+		Text> { // Output value type
 
 	@Override
 
@@ -21,17 +21,24 @@ class ReducerBigData extends Reducer<Text, // Input key type
 			Context context) throws IOException, InterruptedException {
 
 
-		int count = 0;
-		double sum = 0;
+		Float min = new Float(null);
+		Float max = new Float(null);
 		
-		// Iterate over the set of values and sum them
 		for (FloatWritable value : values) {
-			sum = sum + value.get();
-			count++;
+			Float current = value.get();
+
+			if(min == null && max == null) {
+				min = current;
+				max = current;
+			} else {
+        		if (current < min) min = current;
+        		if (current > max) max = current;
+    		}
+
 		}
 
-		float avg = (float) sum / count;
+		String result = "max = " + max + ", min = " + min;
 
-		context.write(new Text(key), new FloatWritable(avg));
+		context.write(new Text(key), new Text(result));
 	}
 }

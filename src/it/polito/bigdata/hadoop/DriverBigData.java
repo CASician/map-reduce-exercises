@@ -41,7 +41,7 @@ public class DriverBigData extends Configured implements Tool {
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Exercise5 - avg pm10 without Combiner");
+		job.setJobName("Exercise6 - max/min pm10");
 		// Literally no difference from ex1. 
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
