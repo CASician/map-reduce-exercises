@@ -3,7 +3,6 @@ package it.polito.bigdata.hadoop;
 import java.io.IOException;
 
 import org.apache.hadoop.io.IntWritable;
-import org.apache.hadoop.io.LongWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.Mapper;
 
@@ -12,33 +11,31 @@ import org.apache.hadoop.mapreduce.Mapper;
  * Basic MapReduce Project - Mapper
  */
 class MapperBigData extends Mapper<
-		LongWritable, // Input key type
+		Text, // Input key type
 		Text, // Input value type
 		Text, // Output key type
 		IntWritable> {// Output value type
 
+	private static Double PM10Threshold = new Double(50);
 
 	protected void map(
-			LongWritable key, // Input key type
+			Text key, // Input key type
 			Text value, // Input value type
 			Context context) throws IOException, InterruptedException {
 
 		// Split each sentence in words. Use whitespace(s) as delimiter
 		// (=a space, a tab, a line break, or a form feed)
 		// The split method returns an array of strings
-		String[] words = value.toString().split("\\s+");
+		// Check if sensor is above >50
+		String[] line = key.toString().split(",");
+		String sensor = line[0];
 
-		// Iterate over the set of words
-		for (String word : words) {
-			// Transform word case
-			String cleanedWord = word.toLowerCase();
+		Double pm10value = new Double(value.toString());
 
-			// emit the word starting with ho
-			context.write(
-				new Text(cleanedWord), 
-				new IntWritable(1)
-			);
+		if (pm10value.compareTo(PM10Threshold) > 0 ) {
+			context.write(new Text(sensor), new IntWritable(1));
 		}
+
 	}
 
 }

@@ -27,6 +27,6 @@ class ReducerBigData extends Reducer<Text, // Input key type
 			occurrences = occurrences + value.get();
 		}
 
-		context.write(key, new IntWritable(occurrences));
+		context.write(new Text(key), new IntWritable(occurrences));
 	}
 }
