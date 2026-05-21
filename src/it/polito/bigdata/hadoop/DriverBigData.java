@@ -41,7 +41,7 @@ public class DriverBigData extends Configured implements Tool {
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Exercise3 - done by me");
+		job.setJobName("Exercise4 - pm10 by zones");
 		// Literally no difference from ex1. 
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
@@ -65,14 +65,14 @@ public class DriverBigData extends Configured implements Tool {
 
 		// Set map output key and value classes
 		job.setMapOutputKeyClass(Text.class);
-		job.setMapOutputValueClass(IntWritable.class);
+		job.setMapOutputValueClass(Text.class);
 
 		// Set reduce class
 		job.setReducerClass(ReducerBigData.class);
 
 		// Set reduce output key and value classes
 		job.setOutputKeyClass(Text.class);
-		job.setOutputValueClass(IntWritable.class);
+		job.setOutputValueClass(Text.class);
 
 		// Set number of reducers
 		job.setNumReduceTasks(numberOfReducers);
