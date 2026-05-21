@@ -4,7 +4,6 @@ import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.conf.Configured;
 import org.apache.hadoop.fs.Path;
 import org.apache.hadoop.io.IntWritable;
-import org.apache.hadoop.io.NullWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.Job;
 import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
@@ -18,10 +17,6 @@ import org.apache.hadoop.util.ToolRunner;
  * MapReduce program
  */
 public class DriverBigData extends Configured implements Tool {
-	public static enum COUNTERS {
-			SELECTED_WORDS,
-			DISCARDED_WORDS
-	}
 
 	@Override
 	public int run(String[] args) throws Exception {
