@@ -2,6 +2,8 @@ package it.polito.bigdata.hadoop;
 
 import java.io.IOException;
 
+import org.apache.hadoop.io.FloatWritable;
+import org.apache.hadoop.io.LongWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.Mapper;
 
@@ -10,15 +12,14 @@ import org.apache.hadoop.mapreduce.Mapper;
  * Basic MapReduce Project - Mapper
  */
 class MapperBigData extends Mapper<
-		Text, // Input key type
+		LongWritable, // Input key type
 		Text, // Input value type
 		Text, // Output key type
-		Text> {// Output value type
+		FloatWritable> {// Output value type
 
-	private static Double PM10Threshold = new Double(50);
 
 	protected void map(
-			Text key, // Input key type
+			LongWritable key, // Input key type
 			Text value, // Input value type
 			Context context) throws IOException, InterruptedException {
 
@@ -26,15 +27,13 @@ class MapperBigData extends Mapper<
 		// (=a space, a tab, a line break, or a form feed)
 		// The split method returns an array of strings
 		// Check if sensor is above >50
-		String[] line = key.toString().split(",");
-		String zoneId = line[0];
-		String date = line[1];
+		String[] fields = value.toString().split(",");
+		String sensorId= fields[0];
+		String pm10value = fields[2];
 
-		Double pm10value = new Double(value.toString());
+		float pm10 = Float.parseFloat(pm10value);
 
-		if (pm10value.compareTo(PM10Threshold) > 0 ) {
-			context.write(new Text(zoneId), new Text(date));
-		}
+		context.write(new Text(sensorId), new FloatWritable(pm10));
 
 	}
 

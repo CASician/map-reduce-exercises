@@ -3,9 +3,9 @@ package it.polito.bigdata.hadoop;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.conf.Configured;
 import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.io.IntWritable;
+import org.apache.hadoop.io.FloatWritable;
 import org.apache.hadoop.io.Text;
-import org.apache.hadoop.mapreduce.lib.input.KeyValueTextInputFormat;
+import org.apache.hadoop.mapreduce.lib.input.TextInputFormat;
 import org.apache.hadoop.mapreduce.Job;
 import org.apache.hadoop.mapreduce.lib.input.FileInputFormat;
 import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
@@ -41,7 +41,7 @@ public class DriverBigData extends Configured implements Tool {
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Exercise4 - pm10 by zones");
+		job.setJobName("Exercise5 - avg pm10 without Combiner");
 		// Literally no difference from ex1. 
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
@@ -55,7 +55,7 @@ public class DriverBigData extends Configured implements Tool {
 		job.setJarByClass(DriverBigData.class);
 
 		// Set job input format
-		job.setInputFormatClass(KeyValueTextInputFormat.class);
+		job.setInputFormatClass(TextInputFormat.class);
 
 		// Set job output format
 		job.setOutputFormatClass(TextOutputFormat.class);
@@ -65,14 +65,14 @@ public class DriverBigData extends Configured implements Tool {
 
 		// Set map output key and value classes
 		job.setMapOutputKeyClass(Text.class);
-		job.setMapOutputValueClass(Text.class);
+		job.setMapOutputValueClass(FloatWritable.class);
 
 		// Set reduce class
 		job.setReducerClass(ReducerBigData.class);
 
 		// Set reduce output key and value classes
 		job.setOutputKeyClass(Text.class);
-		job.setOutputValueClass(Text.class);
+		job.setOutputValueClass(FloatWritable.class);
 
 		// Set number of reducers
 		job.setNumReduceTasks(numberOfReducers);
