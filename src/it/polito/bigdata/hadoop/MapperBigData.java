@@ -11,31 +11,22 @@ import org.apache.hadoop.mapreduce.Mapper;
  * Basic MapReduce Project - Mapper
  */
 class MapperBigData extends Mapper<
-		LongWritable, // Input key type
-		Text, // Input value type
+		Text, // Input key type
+		LongWritable, // Input value type
 		Text, // Output key type
 		LongWritable> {// Output value type
 
 
 	protected void map(
-			LongWritable key, // Input key type
-			Text value, // Input value type
+			Text key, // Input key type
+			LongWritable value, // Input value type
 			Context context) throws IOException, InterruptedException {
 
-		// Split each sentence in words. Use whitespace(s) as delimiter
-		// (=a space, a tab, a line break, or a form feed)
-		// The split method returns an array of strings
-		String[] words = value.toString().split("\\s+");
-
-		for ( String wordd : words ) {
-			String word = wordd.toLowerCase();
-
-			if( word != "and" && word != "or" && word != "not")
-				context.write(new Text(word), key);
-		}
-
-
-
+		String[] date_rawStrings = key.toString().split("-");
+		String date = date_rawStrings[0] + "-" + date_rawStrings[1];
+		
+		// Return only the year-month and the value that the reducer will sum. 
+		context.write(new Text(date), value);
 	}
 
 }
