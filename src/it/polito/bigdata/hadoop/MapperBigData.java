@@ -16,15 +16,17 @@ class MapperBigData extends Mapper<
 		Text, // Input key type
 		Text, // Input value type
 		NullWritable, // Output key type
-		DateIncome> {// Output value type
+		DateIncome2> {// Output value type
 
 
-	DateIncome top1;
+	DateIncome2 top;
 
 	protected void setup(Context context) {
-		top1 = new DateIncome();
-		top1.setDate(null);
-		top1.setIncome(Float.MIN_VALUE);
+		top = new DateIncome2();
+		top.setDate(null);
+		top.setIncome(Float.MIN_VALUE);
+		top.setDateSecond(null);
+		top.setIncomeSecond(Float.MIN_VALUE);
 	}
 
 	protected void map(
@@ -36,16 +38,26 @@ class MapperBigData extends Mapper<
 
 		float dailyIncome = Float.parseFloat(value.toString());
 
-		if ( dailyIncome > top1.getIncome() || 
-			(dailyIncome == top1.getIncome() && date.compareTo(top1.getDate()) < 0 )) {
-				top1 = new DateIncome();
-				top1.setDate(date);
-				top1.setIncome(dailyIncome);
+		if ( dailyIncome > top.getIncome() || 
+			(dailyIncome == top.getIncome() && date.compareTo(top.getDate()) < 0 )) {
+				// If the value is higher than the first one
+				// put the old first in the second. 
+				top.setDateSecond(top.getDate());
+				top.setIncomeSecond(top.getIncome());
+
+				top.setDate(date);
+				top.setIncome(dailyIncome);
+			} else if ( dailyIncome > top.getIncomeSecond() || 
+						(dailyIncome == top.getIncomeSecond() && date.compareTo(top.getDateSecond()) < 0)) { 
+				// If it's higher than the second but lower than first.
+				// Put the new value in the second
+				top.setDateSecond(date);
+				top.setIncomeSecond(dailyIncome);
 			}
 		}
 	
 	protected void cleanup(Context context) throws IOException, InterruptedException {
 		// Write on context the final result of the k. 
-		context.write(NullWritable.get(), top1);
+		context.write(NullWritable.get(), top);
 	}
 }
