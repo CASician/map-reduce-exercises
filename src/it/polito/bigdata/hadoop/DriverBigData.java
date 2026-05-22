@@ -3,8 +3,7 @@ package it.polito.bigdata.hadoop;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.conf.Configured;
 import org.apache.hadoop.fs.Path;
-import org.apache.hadoop.io.IntWritable;
-import org.apache.hadoop.io.NullWritable;
+import org.apache.hadoop.io.FloatWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.lib.input.KeyValueTextInputFormat;
 import org.apache.hadoop.mapreduce.Job;
@@ -13,7 +12,6 @@ import org.apache.hadoop.mapreduce.lib.output.FileOutputFormat;
 import org.apache.hadoop.mapreduce.lib.output.TextOutputFormat;
 import org.apache.hadoop.util.Tool;
 import org.apache.hadoop.util.ToolRunner;
-import org.apache.hadoop.mapreduce.Counter;
 
 /**
  * MapReduce program
@@ -30,21 +28,26 @@ public class DriverBigData extends Configured implements Tool {
 		Path inputPath;
 		Path outputDir;
 		int exitCode;
+		String threshold;
 
 		// Parse the parameters
 		// Folder containing the input data
 		inputPath = new Path(args[0]);
 		// Output folder
 		outputDir = new Path(args[1]);
+		// User-given threshold
+		threshold = args[2];
 
 		Configuration conf = this.getConf();
+
+		conf.set("threshold", threshold);
 		
 
 		// Define a new job
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Exercise10 - lines count");
+		job.setJobName("Exercise12 - using shared parameters");
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
 		// files in the specified folder) for this job
@@ -66,20 +69,16 @@ public class DriverBigData extends Configured implements Tool {
 		job.setMapperClass(MapperBigData.class);
 
 		// Set map output key and value classes
-		job.setMapOutputKeyClass(NullWritable.class);
-		job.setMapOutputValueClass(NullWritable.class);
+		job.setMapOutputKeyClass(Text.class);
+		job.setMapOutputValueClass(FloatWritable.class);
 
-
+		// Set reduce class
 		// Set number of reducers
 		job.setNumReduceTasks(0);
 
 		// Execute the job and wait for completion
-		if (job.waitForCompletion(true) == true) {
+		if (job.waitForCompletion(true) == true)
 			exitCode = 0;
-
-			Counter totRecords = job.getCounters().findCounter(MY_COUNTERS.TOTAL_RECORDS);
-			System.out.println("Total number of records = " + totRecords.getValue());
-		}
 		else
 			exitCode = 1;
 
