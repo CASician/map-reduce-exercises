@@ -3,6 +3,7 @@ package it.polito.bigdata.hadoop;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.hadoop.conf.Configured;
 import org.apache.hadoop.fs.Path;
+import org.apache.hadoop.io.IntWritable;
 import org.apache.hadoop.io.LongWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.lib.input.KeyValueTextInputFormat;
@@ -23,7 +24,6 @@ public class DriverBigData extends Configured implements Tool {
 
 		Path inputPath;
 		Path outputDir;
-		Path outputDirStep2;
 		int numberOfReducers;
 		int exitCode;
 
@@ -34,7 +34,6 @@ public class DriverBigData extends Configured implements Tool {
 		inputPath = new Path(args[1]);
 		// Output folder
 		outputDir = new Path(args[2]);
-		outputDirStep2 = new Path(args[3]);
 
 		Configuration conf = this.getConf();
 		
@@ -43,7 +42,7 @@ public class DriverBigData extends Configured implements Tool {
 		Job job = Job.getInstance(conf);
 
 		// Assign a name to the job
-		job.setJobName("Exercise8 - monthly sum and yearly avg");
+		job.setJobName("Exercise9 - word count with in-mappers");
 		// Literally no difference from ex1. 
 
 		// Set path of the input file/folder (if it is a folder, the job reads all the
@@ -67,14 +66,14 @@ public class DriverBigData extends Configured implements Tool {
 
 		// Set map output key and value classes
 		job.setMapOutputKeyClass(Text.class);
-		job.setMapOutputValueClass(LongWritable.class);
+		job.setMapOutputValueClass(IntWritable.class);
 
 		// Set reduce class
 		job.setReducerClass(ReducerBigData.class);
 
 		// Set reduce output key and value classes
 		job.setOutputKeyClass(Text.class);
-		job.setOutputValueClass(Text.class);
+		job.setOutputValueClass(LongWritable.class);
 
 		// Set number of reducers
 		job.setNumReduceTasks(numberOfReducers);
@@ -84,55 +83,6 @@ public class DriverBigData extends Configured implements Tool {
 			exitCode = 0;
 		else
 			exitCode = 1;
-		if ( exitCode == 0 ) {
-						// Second job
-
-			// Define a new job
-			Job job2 = Job.getInstance(conf);
-
-			// Assign a name to the job
-			job2.setJobName("Exercise #8 - step 2");
-
-			// Set path of the input file/folder (if it is a folder, the job
-			// reads all the files in the specified folder) for this job
-			FileInputFormat.addInputPath(job2, outputDir);
-
-			// Set path of the output folder for this job
-			FileOutputFormat.setOutputPath(job2, outputDirStep2);
-
-			// Specify the class of the Driver for this job
-			job2.setJarByClass(DriverBigData.class);
-
-			// Set job input format
-			job2.setInputFormatClass(KeyValueTextInputFormat.class);
-
-			// Set job output format
-			job2.setOutputFormatClass(TextOutputFormat.class);
-
-			// Set map class
-			job2.setMapperClass(SecMapperBigData.class);
-
-			// Set map output key and value classes
-			job2.setMapOutputKeyClass(Text.class);
-			job2.setMapOutputValueClass(LongWritable.class);
-
-			// Set reduce class
-			job2.setReducerClass(SecReducerBigData.class);
-
-			// Set reduce output key and value classes
-			job2.setOutputKeyClass(Text.class);
-			job2.setOutputValueClass(LongWritable.class);
-
-			// Set number of reducers
-			job2.setNumReduceTasks(numberOfReducers);
-
-			// Execute the job and wait for completion
-			if (job2.waitForCompletion(true) == true)
-				exitCode = 0;
-			else
-				exitCode = 1;
-	
-		}
 
 		return exitCode;
 	}
