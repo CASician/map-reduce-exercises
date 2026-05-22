@@ -3,6 +3,7 @@ package it.polito.bigdata.hadoop;
 import java.io.IOException;
 
 import org.apache.hadoop.io.FloatWritable;
+import org.apache.hadoop.io.NullWritable;
 import org.apache.hadoop.io.Text;
 import org.apache.hadoop.mapreduce.Mapper;
 
@@ -14,13 +15,16 @@ import org.apache.hadoop.mapreduce.Mapper;
 class MapperBigData extends Mapper<
 		Text, // Input key type
 		Text, // Input value type
-		Text, // Output key type
-		FloatWritable> {// Output value type
+		NullWritable, // Output key type
+		DateIncome> {// Output value type
 
-	Float threshold;
+
+	DateIncome top1;
 
 	protected void setup(Context context) {
-		threshold = Float.parseFloat(context.getConfiguration().get("threshold"));
+		top1 = new DateIncome();
+		top1.setDate(null);
+		top1.setIncome(Float.MIN_VALUE);
 	}
 
 	protected void map(
@@ -28,12 +32,20 @@ class MapperBigData extends Mapper<
 			FloatWritable value, // Input value type
 			Context context) throws IOException, InterruptedException {
 
-		Float measure = value.get();
+		String date = new String(key.toString());
 
-		if ( measure < threshold ) {
-			context.write(key, value);
-		}
-		
+		float dailyIncome = Float.parseFloat(value.toString());
+
+		if ( dailyIncome > top1.getIncome() || 
+			(dailyIncome == top1.getIncome() && date.compareTo(top1.getDate()) < 0 )) {
+				top1 = new DateIncome();
+				top1.setDate(date);
+				top1.setIncome(dailyIncome);
+			}
 		}
 	
+	protected void cleanup(Context context) throws IOException, InterruptedException {
+		// Write on context the final result of the k. 
+		context.write(NullWritable.get(), top1);
+	}
 }
